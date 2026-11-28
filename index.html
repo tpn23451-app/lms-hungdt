@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem("tbs_color_scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+        document.documentElement.dataset.theme = savedScheme;
+      }
+    } catch (_) {}
+  </script>
+  <title>Hệ thống Học tập &amp; Thi trực tuyến TBS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css?v=20261126c">
+</head>
+<body>
+  <!-- Màn hình đăng nhập -->
+  <div id="login-screen" class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <span class="login-kicker">NỀN TẢNG GIÁO DỤC SỐ TBS</span>
+        <h1 id="login-school">HỆ THỐNG HỌC TẬP &amp; THI TRỰC TUYẾN TBS</h1>
+        <p>Biên tập đề · Quản lý học sinh · Luyện tập &amp; Thi nghiêm túc</p>
+      </div>
+      <form id="login-form">
+        <div class="field">
+          <label for="l-user">Tên đăng nhập</label>
+          <input id="l-user" type="text" autocomplete="username" placeholder="Ví dụ: admin, gv.hung hoặc hs.an" required>
+        </div>
+        <div class="field">
+          <label for="l-pass">Mật khẩu</label>
+          <div class="pass-wrap">
+            <input id="l-pass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+            <button type="button" id="l-pass-toggle" class="pass-eye" aria-label="Hiện hoặc ẩn mật khẩu" title="Hiện / ẩn mật khẩu">👁️</button>
+          </div>
+        </div>
+        <div id="login-err" class="login-err" role="alert" aria-live="polite"></div>
+        <button type="submit" class="btn pri full lg">🔐 Đăng nhập hệ thống</button>
+      </form>
+      <div class="demo-pills">
+        <span class="demo-label">Đăng nhập nhanh bản dùng thử</span>
+        <button type="button" class="demo-pill" data-demo="admin|Tbs@gv2026">
+          <span aria-hidden="true">👑</span>
+          <span>Admin</span>
+        </button>
+        <button type="button" class="demo-pill" data-demo="gv.hung|Tbs@gv2026">
+          <span aria-hidden="true">👩‍🏫</span>
+          <span>Giáo viên</span>
+        </button>
+        <button type="button" class="demo-pill" data-demo="hs.an|123456">
+          <span aria-hidden="true">🧑‍🎓</span>
+          <span>HS An (12A1)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khung ứng dụng chính -->
+  <div id="app-shell" class="shell hidden">
+    <div id="sb-backdrop" class="sb-backdrop" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Điều hướng chính">
+      <div class="sb-brand">
+        <div class="sb-logo" aria-hidden="true">TBS</div>
+        <div class="sb-brand-txt">
+          <div class="sb-title" id="sb-school">HỆ THỐNG TBS</div>
+          <div class="sb-sub">LMS &amp; Thi trực tuyến</div>
+        </div>
+      </div>
+      <nav id="nav-list" class="nav-list"></nav>
+      <div class="sb-foot">
+        <div class="user-chip">
+          <div class="user-av" id="u-av">A</div>
+          <div class="user-meta">
+            <div id="u-name" class="user-name"></div>
+            <div id="u-role" class="user-role"></div>
+          </div>
+        </div>
+        <button id="btn-logout" type="button" class="btn sm full ghost-danger">🚪 Đăng xuất</button>
+      </div>
+    </aside>
+    <div class="main-col">
+      <header class="topbar">
+        <div class="tb-left">
+          <button id="btn-mob-menu" type="button" class="btn sm mob-menu-btn" aria-label="Mở menu điều hướng">☰</button>
+          <h2 id="page-title">Tổng quan</h2>
+        </div>
+        <div class="tb-actions">
+          <span id="sync-pill" class="sync-pill">💾 Lưu cục bộ</span>
+          <button id="btn-dark" type="button" class="btn sm theme-btn" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện Sáng hoặc Tối">🌓</button>
+        </div>
+      </header>
+      <main id="content" class="content"></main>
+    </div>
+  </div>
+
+  <!-- Modal dùng chung chuẩn native <dialog> -->
+  <dialog id="modal-dlg" class="modal-dlg" closedby="any" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h1 id="modal-title"></h1>
+      <button id="modal-close" type="button" class="btn sm icon-only" aria-label="Đóng hộp thoại">✕</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </dialog>
+
+  <!-- Lớp phủ chạy đề bằng Engine TBS dùng chung -->
+  <div id="runner-overlay" class="runner-overlay">
+    <iframe id="runner-frame" class="runner-frame" title="Làm bài thi TBS"></iframe>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="engine/katex-offline.js?v=20261126"></script>
+  <script src="js/config.js?v=20261126d"></script>
+  <script src="js/store.js?v=20261126d"></script>
+  <script src="js/exporter.js?v=20261126d"></script>
+  <script src="js/app.js?v=20261126d"></script>
+</body>
+</html>
